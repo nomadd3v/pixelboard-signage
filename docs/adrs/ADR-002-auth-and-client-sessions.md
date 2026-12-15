@@ -46,7 +46,7 @@ payload is `{ sid, role, exp }`; the cookie is HttpOnly, SameSite=Lax, Path=/.
   several sessions; the owner cookie is `vsess_owner`.
 - Signing secret is `VELLUM_SESSION_SECRET`; if unset, an ephemeral per-process
   secret is generated (sessions die on restart — logged loudly; fine for dev).
-- The master key continues to work as an `x-vellum-key` header / `?key=` for
+- The master key continues to work as an `x-vellum-key` header (the `?key=` query form was removed: it leaks into logs) for
   curl + programmatic owner use; the owner cookie exists so the browser
   dashboard + editor work when a master key is set.
 

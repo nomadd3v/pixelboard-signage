@@ -1,3 +1,4 @@
+// Tests: ingest slot extraction, script stripping and stable slot ids.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 

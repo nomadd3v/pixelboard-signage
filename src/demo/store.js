@@ -19,7 +19,7 @@ function persist() {
   if (seeding) return;
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
-  } catch (e) {
+  } catch {
     const err = new Error('Demo storage is full (this demo keeps everything in your browser). Use “Reset demo” to start fresh.');
     err.code = 'quota';
     throw err;

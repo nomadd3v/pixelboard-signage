@@ -1,3 +1,4 @@
+// Tests: password hashing, signed session tokens and cookie handling.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 

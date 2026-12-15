@@ -35,7 +35,7 @@ const TEMPLATES = [
   {
     id: 'daily-special-landscape',
     name: 'Daily Special',
-    description: 'Bold single-item special with price — the workhorse menu board.',
+    description: 'Bold single-item special with price — the staple menu board.',
     tags: ['category:menu-board', 'industry:restaurant', 'style:bold-modern', 'color-theme:dark', 'density:single-focus'],
     board: {
       name: 'Daily Special',

@@ -46,6 +46,25 @@ if (ON_VERCEL) {
 // Vercel caps request bodies at 4.5 MB; stay under it so uploads fail with our message.
 const UPLOAD_LIMIT = ON_VERCEL ? '4mb' : '20mb';
 
+const SAFE_PARAM = /^(?!\.+$)[A-Za-z0-9._-]{1,128}$/;
+
+// Minimal in-memory login throttle (per IP + route): 10 failures / 15 min.
+// Per-process only; behind a proxy/serverless put a real limiter in front.
+const failures = new Map();
+function throttled(req, tag) {
+  const e = failures.get(`${tag}|${req.ip}`);
+  return !!e && e.until > Date.now() && e.n >= 10;
+}
+function noteFailure(req, tag) {
+  const k = `${tag}|${req.ip}`;
+  const now = Date.now();
+  let e = failures.get(k);
+  if (!e || e.until <= now) e = { n: 0, until: now + 15 * 60 * 1000 };
+  e.n += 1;
+  failures.set(k, e);
+  if (failures.size > 5000) failures.clear();
+}
+
 function safeEq(a, b) {
   const x = Buffer.from(String(a));
   const y = Buffer.from(String(b));
@@ -55,7 +74,7 @@ function safeEq(a, b) {
 // --- identity (derived only from verified payloads, never cookie names) -----
 function ownerViaKey(req) {
   if (!MASTER_KEY) return true; // dev: open
-  const key = req.get('x-vellum-key') || req.query.key || req.body?.key;
+  const key = req.get('x-vellum-key') || req.body?.key;
   return key != null && safeEq(key, MASTER_KEY);
 }
 function ownerViaCookie(req) {
@@ -132,7 +151,11 @@ const clearSession = (res, name) =>
 const RASTER_ON_PUBLISH = process.env.PIXELBOARD_RASTER_ON_PUBLISH != null
   ? process.env.PIXELBOARD_RASTER_ON_PUBLISH !== '0'
   : !process.env.NODE_TEST_CONTEXT; // node --test sets this; suppress real browsers in the suite
-const selfOrigin = (req) => `${req.protocol}://${req.get('host')}`;
+// Never derive the capture origin from the request's Host header: /live.png is public,
+// so that would let anyone point the headless browser at an arbitrary host and have the
+// screenshot cached as the board's image. Use a fixed origin (loopback by default).
+const selfOrigin = () => process.env.PIXELBOARD_SELF_ORIGIN
+  || `http://127.0.0.1:${Number(process.env.PORT) || 3006}`;
 const canvasSize = (board) => ({ width: board?.canvas?.w || 1920, height: board?.canvas?.h || 1080 });
 
 /** Rasterize one published snapshot to a PNG and store it beside the snapshot. */
@@ -148,6 +171,7 @@ async function rasterizeSnapshot(req, siteId, snapshotId, board) {
 
 export function createApp() {
   const app = express();
+  app.disable('x-powered-by');
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: false }));
   app.use((req, _res, next) => { req.cookies = parseCookies(req.headers.cookie); next(); });
@@ -156,11 +180,19 @@ export function createApp() {
   app.use('/vendor/fabric', express.static(path.join(__dirname, '..', 'node_modules', 'fabric', 'dist'))); // Fabric.js spike (ADR-004 path A)
   app.use(express.static(path.join(__dirname, '..', 'public'))); // brand assets (/branding/...), favicon
 
+  // Ids/filenames from the URL are used to build storage paths and LIKE patterns:
+  // accept plain tokens only (no dots-only, slashes, wildcards).
+  for (const name of ['id', 'snap', 'file', 'tid', 'jobId']) {
+    app.param(name, (req, res, next, v) => (SAFE_PARAM.test(v) ? next() : res.status(400).json({ error: 'Bad identifier.' })));
+  }
+
   // --- owner login ----------------------------------------------------------
   app.get('/login', (req, res) => res.type('html').send(ownerLoginPage(req.query.next)));
   app.post('/login', (req, res) => {
     if (!MASTER_KEY) return res.redirect('/'); // dev: no owner password
+    if (throttled(req, 'owner')) return res.status(429).type('html').send(ownerLoginPage(req.body?.next, 'Too many attempts. Try again later.'));
     if (!safeEq(req.body?.key || '', MASTER_KEY)) {
+      noteFailure(req, 'owner');
       return res.status(401).type('html').send(ownerLoginPage(req.body?.next, 'Incorrect key.'));
     }
     setSession(res, OWNER_COOKIE, makeSession({ sid: '*', role: 'owner' }));
@@ -241,8 +273,10 @@ export function createApp() {
     const id = req.params.id;
     const meta = (await store.getSite(id))?.meta;
     if (!meta) return res.status(404).send('No such site.');
+    if (throttled(req, `site:${id}`)) return res.status(429).type('html').send(loginPage(meta, req.body?.next, 'Too many attempts. Try again later.'));
     const auth = await store.getClientAuth(id);
     const ok = auth && verifyPassword(req.body?.password || '', auth.salt, auth.hash);
+    if (!ok) noteFailure(req, `site:${id}`);
     if (!ok) return res.status(401).type('html').send(loginPage(meta, req.body?.next, 'Incorrect password.'));
     setSession(res, SITE_COOKIE(id), makeSession({ sid: id, role: 'client' }));
     res.redirect(safeNext(req.body?.next, `/sites/${id}/edit`));
@@ -383,6 +417,9 @@ export function createApp() {
   app.get('/sites/:id/assets/:file', asyncH(async (req, res) => {
     const buf = await store.readAsset(req.params.id, req.params.file);
     if (!buf) return res.status(404).send('No such asset.');
+    // Uploaded SVGs may contain script: sandbox them and forbid sniffing so they can't run in the app origin.
+    res.set('X-Content-Type-Options', 'nosniff');
+    res.set('Content-Security-Policy', "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox");
     res.type(path.extname(req.params.file).slice(1) || 'application/octet-stream').send(buf);
   }));
 
@@ -394,7 +431,8 @@ export function createApp() {
     res.json({ snapshots: await store.listSnapshots(req.params.id) });
   }));
   app.post('/api/sites/:id/rollback', requireSiteAccess, asyncH(async (req, res) => {
-    const v = await store.getVersion(req.params.id, req.body?.versionId);
+    if (!SAFE_PARAM.test(String(req.body?.versionId ?? ''))) return res.status(400).json({ error: 'Bad version id.' });
+    const v = await store.getVersion(req.params.id, req.body.versionId);
     if (!v) return res.status(404).json({ error: 'No such version.' });
     const version = await store.saveContent(req.params.id, v.content, `Rollback to ${v.id}`);
     res.json({ ok: true, version });

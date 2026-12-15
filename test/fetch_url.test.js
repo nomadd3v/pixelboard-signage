@@ -1,3 +1,4 @@
+// Tests: the SSRF guard on the URL ingest fetcher (private, loopback and non-http targets).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
