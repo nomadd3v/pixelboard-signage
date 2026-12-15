@@ -410,7 +410,7 @@ export function createApp() {
   // --- uploaded assets: hosted by Pixelboard (ADR-004 asset pipeline) -------
   // Raw image body (content-type image/*) — bypasses the global JSON parser.
   const ASSET_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg', 'image/avif': 'avif' };
-  app.post('/api/sites/:id/assets', express.raw({ type: ['image/*'], limit: UPLOAD_LIMIT }), requireSiteAccess, asyncH(async (req, res) => {
+  app.post('/api/sites/:id/assets', requireSiteAccess, express.raw({ type: ['image/*'], limit: UPLOAD_LIMIT }), asyncH(async (req, res) => {
     if (!(await store.siteExists(req.params.id))) return res.status(404).json({ error: 'No such site.' });
     const ext = ASSET_EXT[(req.headers['content-type'] || '').split(';')[0].trim()];
     if (!ext) return res.status(415).json({ error: 'Unsupported image type.' });

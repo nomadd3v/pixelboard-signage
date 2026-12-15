@@ -101,7 +101,7 @@ editing, board model, gradients and curved text, flat-image rasterisation).
 
 The validator-guarded slot model comes from the "AI-Native Client CMS: Free
 Build Blueprint" by AI Automations by Jack, by way of my earlier project
-Pixelboard. See [THIRD-PARTY.md](THIRD-PARTY.md).
+Vellum. See [THIRD-PARTY.md](THIRD-PARTY.md).
 
 ## Licence
 
