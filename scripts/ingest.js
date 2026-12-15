@@ -8,8 +8,9 @@
 // the dashboard's "Ingest local HTML file" button uses. No browser, no fetch of
 // a remote URL. Env:
 //   PIXELBOARD_URL   base url of the running server (default http://localhost:3006)
-//   VELLUM_MASTER_KEY  owner key, if the server has one set
+//   PIXELBOARD_MASTER_KEY  owner key, if the server has one set
 
+import '../src/env_compat.js';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -34,7 +35,7 @@ if (!file) {
 }
 
 const serverUrl = (args.url || process.env.PIXELBOARD_URL || 'http://localhost:3006').replace(/\/$/, '');
-const key = args.key || process.env.VELLUM_MASTER_KEY || '';
+const key = args.key || process.env.PIXELBOARD_MASTER_KEY || '';
 const name = args.name || path.basename(file).replace(/\.html?$/i, '');
 
 let html;
@@ -49,7 +50,7 @@ const q = new URLSearchParams({ name });
 if (args.base) q.set('baseUrl', args.base);
 
 const headers = { 'content-type': 'text/html' };
-if (key) headers['x-vellum-key'] = key;
+if (key) headers['x-pixelboard-key'] = key;
 
 let res;
 try {

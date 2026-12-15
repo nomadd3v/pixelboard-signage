@@ -9,10 +9,10 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const TMP = path.join(os.tmpdir(), `vellum-ingest-file-${process.pid}`);
-process.env.VELLUM_DATA_DIR = TMP;
-process.env.VELLUM_MASTER_KEY = 'master-secret';
-process.env.VELLUM_SESSION_SECRET = 'test-session-secret';
+const TMP = path.join(os.tmpdir(), `pixelboard-ingest-file-${process.pid}`);
+process.env.PIXELBOARD_DATA_DIR = TMP;
+process.env.PIXELBOARD_MASTER_KEY = 'master-secret';
+process.env.PIXELBOARD_SESSION_SECRET = 'test-session-secret';
 
 const store = await import('../src/storage.js');
 const { createApp } = await import('../src/server.js');
@@ -41,7 +41,7 @@ const postHtml = (p, body, headers = {}) =>
   fetch(base + p, { method: 'POST', redirect: 'manual', headers: { 'content-type': 'text/html', ...headers }, body });
 
 test('owner can ingest a standalone HTML file by posting the raw body', async () => {
-  const r = await postHtml('/api/sites/ingest-file?name=Menu', STANDALONE, { 'x-vellum-key': 'master-secret' });
+  const r = await postHtml('/api/sites/ingest-file?name=Menu', STANDALONE, { 'x-pixelboard-key': 'master-secret' });
   assert.equal(r.status, 200);
   const { site, slotCount } = await r.json();
   assert.ok(site.id, 'returns a created site');
@@ -63,6 +63,6 @@ test('ingest-file is owner-gated', async () => {
 });
 
 test('ingest-file rejects an empty body', async () => {
-  const r = await postHtml('/api/sites/ingest-file', '', { 'x-vellum-key': 'master-secret' });
+  const r = await postHtml('/api/sites/ingest-file', '', { 'x-pixelboard-key': 'master-secret' });
   assert.equal(r.status, 400);
 });

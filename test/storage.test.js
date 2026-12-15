@@ -1,5 +1,5 @@
 // Integration: ingest -> create -> guarded edit -> publish -> rollback.
-// Uses an isolated VELLUM_DATA_DIR set before storage.js loads.
+// Uses an isolated PIXELBOARD_DATA_DIR set before storage.js loads.
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,8 +7,8 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const TMP = path.join(os.tmpdir(), `vellum-test-${process.pid}`);
-process.env.VELLUM_DATA_DIR = TMP;
+const TMP = path.join(os.tmpdir(), `pixelboard-test-${process.pid}`);
+process.env.PIXELBOARD_DATA_DIR = TMP;
 
 const { ingest } = await import('../src/ingest.js');
 const { guardian } = await import('../src/guardian.js');

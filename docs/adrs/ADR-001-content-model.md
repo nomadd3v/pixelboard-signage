@@ -6,7 +6,7 @@
 
 ## Context
 
-Vellum is an AI-native client CMS built from the "Free Build Blueprint" (AI
+Pixelboard is an AI-native client CMS built from the "Free Build Blueprint" (AI
 Automations by Jack). A site is ingested once into a **frozen template** plus a
 set of **editable content slots**; non-technical clients then self-serve edits
 that publish to their live domain. The blueprint names a deterministic

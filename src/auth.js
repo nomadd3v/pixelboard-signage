@@ -1,17 +1,18 @@
 // Auth primitives: password hashing (scrypt), signed session tokens (HMAC),
 // and cookie parse/serialize. See docs/adrs/ADR-002-auth-and-client-sessions.md.
 
+import './env_compat.js';
 import { scryptSync, randomBytes, createHmac, timingSafeEqual } from 'node:crypto';
 
 const SCRYPT_N = 16384;
 const KEYLEN = 32;
 
 // --- session signing secret -------------------------------------------------
-let SECRET = process.env.VELLUM_SESSION_SECRET || '';
+let SECRET = process.env.PIXELBOARD_SESSION_SECRET || '';
 if (!SECRET) {
   SECRET = randomBytes(32).toString('hex');
   console.warn(
-    'VELLUM_SESSION_SECRET unset — using an ephemeral secret. ' +
+    'PIXELBOARD_SESSION_SECRET unset — using an ephemeral secret. ' +
     'Sessions will not survive a restart. Set it for production.',
   );
 }
@@ -102,7 +103,7 @@ export function parseCookies(header) {
 
 // Set Secure in production / HTTPS deployments so the session cookie never
 // rides plaintext. Off for localhost dev.
-const SECURE_COOKIES = process.env.VELLUM_SECURE_COOKIES === '1'
+const SECURE_COOKIES = process.env.PIXELBOARD_SECURE_COOKIES === '1'
   || process.env.NODE_ENV === 'production';
 
 /** Serialize a Set-Cookie value. maxAge in seconds; 0 clears. */

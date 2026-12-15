@@ -8,11 +8,11 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const TMP = path.join(os.tmpdir(), `vellum-ai-${process.pid}`);
-process.env.VELLUM_DATA_DIR = TMP;
-process.env.VELLUM_MASTER_KEY = 'm';
-process.env.VELLUM_SESSION_SECRET = 's';
-process.env.VELLUM_AI_PROVIDER = 'mock';
+const TMP = path.join(os.tmpdir(), `pixelboard-ai-${process.pid}`);
+process.env.PIXELBOARD_DATA_DIR = TMP;
+process.env.PIXELBOARD_MASTER_KEY = 'm';
+process.env.PIXELBOARD_SESSION_SECRET = 's';
+process.env.PIXELBOARD_AI_PROVIDER = 'mock';
 
 const { ingest } = await import('../src/ingest.js');
 const store = await import('../src/storage.js');
@@ -23,7 +23,7 @@ const SAMPLE = '<html><body><h1>Old heading</h1><p>Body text.</p></body></html>'
 
 // --- pure helpers -----------------------------------------------------------
 
-test('aiProvider honors explicit VELLUM_AI_PROVIDER', () => {
+test('aiProvider honors explicit PIXELBOARD_AI_PROVIDER', () => {
   assert.equal(ai.aiProvider(), 'mock');
   assert.equal(ai.aiConfigured(), true);
 });
@@ -74,7 +74,7 @@ after(() => new Promise((r) => server.close(r)).then(() => fs.rm(TMP, { recursiv
 
 const chat = (proposal) => fetch(`${base}/api/sites/${SID}/chat`, {
   method: 'POST', redirect: 'manual',
-  headers: { 'content-type': 'application/json', 'x-vellum-key': 'm' },
+  headers: { 'content-type': 'application/json', 'x-pixelboard-key': 'm' },
   body: JSON.stringify({ message: JSON.stringify(proposal) }),
 });
 
@@ -137,7 +137,7 @@ test('POST /api/studio/boards/:id/generate returns a validated board (mock, owne
   const meta = await store.createSite({ name: 'G', sourceUrl: 'studio', ...compileBoard(board) });
   await store.saveBoard(meta.id, board);
   const r = await fetch(`${base}/api/studio/boards/${meta.id}/generate`, {
-    method: 'POST', headers: { 'content-type': 'application/json', 'x-vellum-key': 'm' },
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-pixelboard-key': 'm' },
     body: JSON.stringify({ message: 'Happy Hour' }),
   });
   assert.equal(r.status, 200);
@@ -160,13 +160,13 @@ test('/sites/:id/live serves the latest published snapshot and flips on republis
   // before publish -> not-published page (404)
   assert.equal((await fetch(`${base}/sites/${meta.id}/live`)).status, 404);
   // publish v1
-  await fetch(`${base}/api/sites/${meta.id}/publish`, { method: 'POST', headers: { 'x-vellum-key': 'm' } });
+  await fetch(`${base}/api/sites/${meta.id}/publish`, { method: 'POST', headers: { 'x-pixelboard-key': 'm' } });
   const r1 = await fetch(`${base}/sites/${meta.id}/live`);
   assert.equal(r1.status, 200);
   assert.match(await r1.text(), /LIVE-V1/);
   // edit + republish -> /live flips to v2
   await store.saveContent(meta.id, { [art.slots[0].id]: 'LIVE-V2' }, 'edit');
-  await fetch(`${base}/api/sites/${meta.id}/publish`, { method: 'POST', headers: { 'x-vellum-key': 'm' } });
+  await fetch(`${base}/api/sites/${meta.id}/publish`, { method: 'POST', headers: { 'x-pixelboard-key': 'm' } });
   assert.match(await (await fetch(`${base}/sites/${meta.id}/live`)).text(), /LIVE-V2/);
 });
 
@@ -176,12 +176,12 @@ test('create-from-template instantiates a real, editable board (owner-gated)', a
   // owner-gated
   assert.equal((await fetch(`${base}/api/studio/templates`)).status, 401);
   // template preview renders publish HTML
-  const pv = await fetch(`${base}/studio/templates/${tid}/preview`, { headers: { 'x-vellum-key': 'm' } });
+  const pv = await fetch(`${base}/studio/templates/${tid}/preview`, { headers: { 'x-pixelboard-key': 'm' } });
   assert.equal(pv.status, 200);
   assert.match(await pv.text(), /pb-board/);
   // create a board from the template
   const r = await fetch(`${base}/api/studio/boards`, {
-    method: 'POST', headers: { 'content-type': 'application/json', 'x-vellum-key': 'm' },
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-pixelboard-key': 'm' },
     body: JSON.stringify({ templateId: tid }),
   });
   assert.equal(r.status, 200);
@@ -190,13 +190,13 @@ test('create-from-template instantiates a real, editable board (owner-gated)', a
   assert.ok(site.slots.length >= 1);
   assert.ok(await store.getBoard(d.siteId));
   // unknown template -> 404
-  const r2 = await fetch(`${base}/api/studio/boards`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-vellum-key': 'm' }, body: JSON.stringify({ templateId: 'nope' }) });
+  const r2 = await fetch(`${base}/api/studio/boards`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-pixelboard-key': 'm' }, body: JSON.stringify({ templateId: 'nope' }) });
   assert.equal(r2.status, 404);
 });
 
 test('POST /api/studio/boards/ai creates+generates+saves a board (mock, owner-gated)', async () => {
   const r = await fetch(`${base}/api/studio/boards/ai`, {
-    method: 'POST', headers: { 'content-type': 'application/json', 'x-vellum-key': 'm' },
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-pixelboard-key': 'm' },
     body: JSON.stringify({ message: 'Taco Tuesday', w: 1920, h: 1080 }),
   });
   assert.equal(r.status, 200);
@@ -207,19 +207,19 @@ test('POST /api/studio/boards/ai creates+generates+saves a board (mock, owner-ga
   assert.ok(await store.getBoard(d.siteId));
   // owner-gated + empty message rejected
   assert.equal((await fetch(`${base}/api/studio/boards/ai`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"message":"x"}' })).status, 401);
-  assert.equal((await fetch(`${base}/api/studio/boards/ai`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-vellum-key': 'm' }, body: '{"message":""}' })).status, 400);
+  assert.equal((await fetch(`${base}/api/studio/boards/ai`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-pixelboard-key': 'm' }, body: '{"message":""}' })).status, 400);
 });
 
 test('AI create accepts content+style (two-field mode) and requires one of them', async () => {
   const r = await fetch(`${base}/api/studio/boards/ai`, {
-    method: 'POST', headers: { 'content-type': 'application/json', 'x-vellum-key': 'm' },
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-pixelboard-key': 'm' },
     body: JSON.stringify({ text: "Today's Special\n$9.99", style: 'dark and bold', w: 1920, h: 1080 }),
   });
   assert.equal(r.status, 200);
   const d = await r.json();
   assert.ok((await store.getSite(d.siteId)).slots.length >= 1);
   // neither text nor message -> 400
-  const r2 = await fetch(`${base}/api/studio/boards/ai`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-vellum-key': 'm' }, body: '{"style":"dark"}' });
+  const r2 = await fetch(`${base}/api/studio/boards/ai`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-pixelboard-key': 'm' }, body: '{"style":"dark"}' });
   assert.equal(r2.status, 400);
 });
 

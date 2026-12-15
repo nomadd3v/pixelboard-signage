@@ -54,7 +54,7 @@ function textIndex(textNode) {
  * @param {string} html
  * @param {string} [baseUrl]  source URL; if given, a <base href> is injected so the
  *   frozen template's relative assets (css/js/images/nav) resolve against the origin
- *   when the snapshot is served from Vellum's own host instead of 404-ing.
+ *   when the snapshot is served from Pixelboard's own host instead of 404-ing.
  * @param {{ stripScripts?: boolean }} [opts]  stripScripts: drop every <script> and
  *   script preload/modulepreload BEFORE slot ids are computed (deterministic, so a
  *   re-import keeps the same ids). For signage: a framework page's hydration bundle

@@ -1,4 +1,4 @@
-// Vellum editor runtime — runs inside the edit-mode preview iframe.
+// Pixelboard editor runtime — runs inside the edit-mode preview iframe.
 // Makes text slots click-to-edit and reports changes to the parent shell,
 // which runs them through the Guardian. The AI never touches this path.
 (function () {
@@ -17,7 +17,7 @@
     var previous = originals.get(id);
     originals.set(id, value);
     revertTo.set(id, previous);
-    parent.postMessage({ type: 'vellum-edit', slotId: id, value: value }, '*');
+    parent.postMessage({ type: 'pixelboard-edit', slotId: id, value: value }, '*');
   }
 
   function wire(el) {
@@ -53,19 +53,19 @@
   window.addEventListener('message', function (e) {
     var d = e.data;
     if (!d) return;
-    if (d.type === 'vellum-revert') {
+    if (d.type === 'pixelboard-revert') {
       (d.slots || []).forEach(function (id) {
         var el = find(id);
         var prev = revertTo.has(id) ? revertTo.get(id) : originals.get(id);
         if (el && prev != null) { el.textContent = prev; originals.set(id, prev); }
       });
-    } else if (d.type === 'vellum-set') {
+    } else if (d.type === 'pixelboard-set') {
       var el = find(d.slotId);
       if (el && el.getAttribute('contenteditable') !== 'true') {
         el.textContent = d.value;
         originals.set(d.slotId, d.value);
       }
-    } else if (d.type === 'vellum-focus') {
+    } else if (d.type === 'pixelboard-focus') {
       var cur = document.querySelectorAll('.v-slot.v-focus');
       for (var i = 0; i < cur.length; i++) cur[i].classList.remove('v-focus');
       var target = d.slotId && find(d.slotId);

@@ -39,8 +39,8 @@ licence file after `npm install`.
 ## Lineage
 
 Pixelboard's production-edit engine (ingest, Guardian, render, storage) was
-seeded from the author's own earlier project, Vellum. The `VELLUM_*`
-environment variables and `vellum-*` message names in the code come from there.
+seeded from the author's own earlier project, Vellum. Early versions used `VELLUM_*` environment variables; they are
+renamed to `PIXELBOARD_*` and the old names remain a read-only fallback.
 
 Vellum was itself built from a published design, the "AI-Native Client CMS:
 Free Build Blueprint" by AI Automations by Jack. The core idea Pixelboard

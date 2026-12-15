@@ -20,7 +20,7 @@ function isSafeUrlValue(value, isSrc) {
   try {
     // Relative refs (e.g. "assets/logo.svg", "#top", "//cdn/x") inherit the base
     // protocol (http:) and pass; absolute urls keep their own scheme.
-    protocol = new URL(v, 'http://vellum.invalid/').protocol;
+    protocol = new URL(v, 'http://pixelboard.invalid/').protocol;
   } catch {
     return false;
   }

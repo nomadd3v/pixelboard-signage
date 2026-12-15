@@ -296,7 +296,7 @@ export function editorPage(meta, { owner = false, ai = false, canvas = null, gro
     if(f.classList.contains('pic')||input.type==='url') pv.contentWindow.location.reload(); // attr slots re-render
   }
   function obj(k,v){ var o={}; o[k]=v; return o; }
-  function sendToBoard(id,val){ try{ pv.contentWindow.postMessage({type:'vellum-set',slotId:id,value:val},'*'); }catch(e){} }
+  function sendToBoard(id,val){ try{ pv.contentWindow.postMessage({type:'pixelboard-set',slotId:id,value:val},'*'); }catch(e){} }
 
   document.getElementById('groups').addEventListener('input',function(e){
     var i=e.target; if(!i.dataset.slot||i.type==='url') return;
@@ -306,8 +306,8 @@ export function editorPage(meta, { owner = false, ai = false, canvas = null, gro
   document.getElementById('groups').addEventListener('keydown',function(e){
     if(e.key==='Enter'&&e.target.tagName==='INPUT'){ e.preventDefault(); e.target.blur(); }
   });
-  document.getElementById('groups').addEventListener('focusin',function(e){ if(e.target.dataset.slot) try{pv.contentWindow.postMessage({type:'vellum-focus',slotId:e.target.dataset.slot},'*')}catch(x){} });
-  document.getElementById('groups').addEventListener('focusout',function(e){ if(e.target.dataset.slot) try{pv.contentWindow.postMessage({type:'vellum-focus',slotId:null},'*')}catch(x){} });
+  document.getElementById('groups').addEventListener('focusin',function(e){ if(e.target.dataset.slot) try{pv.contentWindow.postMessage({type:'pixelboard-focus',slotId:e.target.dataset.slot},'*')}catch(x){} });
+  document.getElementById('groups').addEventListener('focusout',function(e){ if(e.target.dataset.slot) try{pv.contentWindow.postMessage({type:'pixelboard-focus',slotId:null},'*')}catch(x){} });
 
   // picture upload -> hosted asset -> slot value
   document.getElementById('groups').addEventListener('change',async function(e){
@@ -324,10 +324,10 @@ export function editorPage(meta, { owner = false, ai = false, canvas = null, gro
 
   // taps on the board itself (inject.js) arrive here
   window.addEventListener('message',async function(e){
-    if(!e.data||e.data.type!=='vellum-edit') return;
+    if(!e.data||e.data.type!=='pixelboard-edit') return;
     var id=e.data.slotId,val=e.data.value,inp=inputOf(id),f=fieldOf(id);
     var res=await save(obj(id,val));
-    if(!res.ok){ toast(res.errors.map(friendly).join(' ')); if(e.source) e.source.postMessage({type:'vellum-revert',slots:[id]},'*'); return; }
+    if(!res.ok){ toast(res.errors.map(friendly).join(' ')); if(e.source) e.source.postMessage({type:'pixelboard-revert',slots:[id]},'*'); return; }
     if(inp){ inp.value=val; last[id]=val; } if(f){ f.classList.add('saved'); setTimeout(function(){f.classList.remove('saved')},1500); }
     toast('Saved');
   });

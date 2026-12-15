@@ -17,7 +17,7 @@ let ID, frame, fields, logEl, historyEl, statusEl, refit;
 function injectEditor(html, siteId) {
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const tag = `\n<style>${INJECT_CSS}</style>` +
-    `\n<script>window.__VELLUM_SITE__=${JSON.stringify(esc(siteId))};</script>` +
+    `\n<script>window.__PIXELBOARD_SITE__=${JSON.stringify(esc(siteId))};</script>` +
     `\n<script>${INJECT_JS}</script>\n`;
   return /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${tag}</body>`) : html + tag;
 }
@@ -118,9 +118,9 @@ function attempt(changes, how, { quiet = false } = {}) {
 }
 
 function onFrameMessage(e) {
-  if (e.source !== frame.contentWindow || !e.data || e.data.type !== 'vellum-edit') return;
+  if (e.source !== frame.contentWindow || !e.data || e.data.type !== 'pixelboard-edit') return;
   const verdict = attempt({ [e.data.slotId]: e.data.value }, 'typed on the board');
-  if (!verdict.ok) frame.contentWindow.postMessage({ type: 'vellum-revert', slots: [e.data.slotId] }, '*');
+  if (!verdict.ok) frame.contentWindow.postMessage({ type: 'pixelboard-revert', slots: [e.data.slotId] }, '*');
 }
 
 // --- try to break it -------------------------------------------------------------

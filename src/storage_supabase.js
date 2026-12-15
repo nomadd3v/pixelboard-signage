@@ -4,6 +4,7 @@
 // one put_many call, so a killed invocation can't leave a half-written site.
 // Binary assets go to the private storage bucket `pixelboard-assets`.
 
+import './env_compat.js';
 import { randomUUID, createHash } from 'node:crypto';
 
 const URL_ = (process.env.PIXELBOARD_SUPABASE_URL || '').replace(/\/$/, '');

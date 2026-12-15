@@ -3,6 +3,7 @@
 // page references can be fetched at render time. Local server only (needs a Chrome
 // binary); on Vercel `chromePath()` is null and the route says so.
 
+import './env_compat.js';
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';

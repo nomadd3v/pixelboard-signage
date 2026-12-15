@@ -1,4 +1,4 @@
-/* Vellum editor affordances inside the edit-mode preview. */
+/* Pixelboard editor affordances inside the edit-mode preview. */
 .v-slot {
   outline: 1px dashed rgba(37, 99, 235, 0.45);
   outline-offset: 2px;

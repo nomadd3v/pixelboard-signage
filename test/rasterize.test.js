@@ -10,10 +10,10 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const TMP = path.join(os.tmpdir(), `vellum-raster-${process.pid}`);
-process.env.VELLUM_DATA_DIR = TMP;
-process.env.VELLUM_MASTER_KEY = 'm';
-process.env.VELLUM_SESSION_SECRET = 's';
+const TMP = path.join(os.tmpdir(), `pixelboard-raster-${process.pid}`);
+process.env.PIXELBOARD_DATA_DIR = TMP;
+process.env.PIXELBOARD_MASTER_KEY = 'm';
+process.env.PIXELBOARD_SESSION_SECRET = 's';
 
 const store = await import('../src/storage.js');
 const { compileBoard } = await import('../src/board/compile.js');
@@ -75,16 +75,16 @@ test('POST /api/sites/:id/rasterize is 409 before publish (owner-gated)', async 
   // anonymous is rejected by requireSiteAccess
   assert.equal((await fetch(`${base}/api/sites/${meta.id}/rasterize`, { method: 'POST' })).status, 401);
   // owner, but nothing published yet
-  const r = await fetch(`${base}/api/sites/${meta.id}/rasterize`, { method: 'POST', headers: { 'x-vellum-key': 'm' } });
+  const r = await fetch(`${base}/api/sites/${meta.id}/rasterize`, { method: 'POST', headers: { 'x-pixelboard-key': 'm' } });
   assert.equal(r.status, 409);
 });
 
 // --- real headless capture (opt-in) -----------------------------------------
 test('e2e: publish + /live.png produces a real PNG at canvas size', { skip: process.env.PIXELBOARD_RASTER_E2E !== '1' }, async () => {
   const meta = await newBoardSite('REAL-V1');
-  await fetch(`${base}/api/sites/${meta.id}/publish`, { method: 'POST', headers: { 'x-vellum-key': 'm' } });
+  await fetch(`${base}/api/sites/${meta.id}/publish`, { method: 'POST', headers: { 'x-pixelboard-key': 'm' } });
   // force a deterministic (awaited) capture rather than racing the async publish hook
-  const rz = await fetch(`${base}/api/sites/${meta.id}/rasterize`, { method: 'POST', headers: { 'x-vellum-key': 'm' } });
+  const rz = await fetch(`${base}/api/sites/${meta.id}/rasterize`, { method: 'POST', headers: { 'x-pixelboard-key': 'm' } });
   assert.equal(rz.status, 200);
   const meta2 = await rz.json();
   assert.equal(meta2.width, 400);

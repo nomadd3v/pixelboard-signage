@@ -4,12 +4,12 @@
 // edit (see ADR-003). Anthropic is the default provider (official SDK,
 // claude-opus-4-8); OpenRouter (OpenAI-compatible) is the fallback.
 
-const MODEL = process.env.VELLUM_AI_MODEL || 'claude-opus-4-8';
-const OPENROUTER_MODEL = process.env.VELLUM_OPENROUTER_MODEL || 'anthropic/claude-sonnet-4.5';
+const MODEL = process.env.PIXELBOARD_AI_MODEL || 'claude-opus-4-8';
+const OPENROUTER_MODEL = process.env.PIXELBOARD_OPENROUTER_MODEL || 'anthropic/claude-sonnet-4.5';
 
 /** Which provider is active, or null if AI chat is unconfigured. */
 export function aiProvider() {
-  const explicit = process.env.VELLUM_AI_PROVIDER;
+  const explicit = process.env.PIXELBOARD_AI_PROVIDER;
   if (explicit) return explicit; // 'anthropic' | 'openrouter' | 'mock'
   if (process.env.ANTHROPIC_API_KEY) return 'anthropic';
   if (process.env.OPENROUTER_API_KEY) return 'openrouter';
@@ -39,7 +39,7 @@ const SCHEMA = {
   additionalProperties: false,
 };
 
-const SYSTEM = `You are the content editor for a frozen website template in a CMS called Vellum.
+const SYSTEM = `You are the content editor for a frozen website template in a CMS called Pixelboard.
 
 The site's design and structure are LOCKED. You may ONLY propose new plain-text
 values for existing content slots, each identified by a stable slot id. You can

@@ -1,7 +1,8 @@
-// Vellum dashboard — Express. Routes: ingest, edit (Guardian-validated),
+// Pixelboard dashboard — Express. Routes: ingest, edit (Guardian-validated),
 // preview, publish (immutable snapshots), versions + rollback, plus owner +
 // per-site client auth (ADR-002).
 
+import './env_compat.js';
 import express from 'express';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
@@ -33,13 +34,17 @@ import { rasterizeUrl, RasterizeUnavailable } from './rasterize.js';
 import { dashboardPage, editorShell, loginPage, ownerLoginPage, studioListPage, boardStudioPage, displayWrapper } from './pages.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const MASTER_KEY = process.env.VELLUM_MASTER_KEY || '';
+const MASTER_KEY = process.env.PIXELBOARD_MASTER_KEY || '';
 
 // On Vercel the app is public and the filesystem is ephemeral: refuse to boot
 // rather than run as an open admin or silently lose data on the fs backend.
+// Open (keyless) mode is for loopback development only.
+if (!MASTER_KEY && !['127.0.0.1', 'localhost', '::1'].includes(process.env.HOST || '127.0.0.1')) {
+  throw new Error('Pixelboard: set PIXELBOARD_MASTER_KEY before binding to a non-loopback HOST.');
+}
 const ON_VERCEL = !!process.env.VERCEL;
 if (ON_VERCEL) {
-  const missing = ['VELLUM_MASTER_KEY', 'VELLUM_SESSION_SECRET', 'PIXELBOARD_SUPABASE_URL', 'PIXELBOARD_SUPABASE_KEY']
+  const missing = ['PIXELBOARD_MASTER_KEY', 'PIXELBOARD_SESSION_SECRET', 'PIXELBOARD_SUPABASE_URL', 'PIXELBOARD_SUPABASE_KEY']
     .filter((k) => !process.env[k]);
   if (missing.length) throw new Error(`Pixelboard on Vercel needs: ${missing.join(', ')}`);
 }
@@ -74,7 +79,7 @@ function safeEq(a, b) {
 // --- identity (derived only from verified payloads, never cookie names) -----
 function ownerViaKey(req) {
   if (!MASTER_KEY) return true; // dev: open
-  const key = req.get('x-vellum-key') || req.body?.key;
+  const key = req.get('x-pixelboard-key') || req.get('x-vellum-key') || req.body?.key;
   return key != null && safeEq(key, MASTER_KEY);
 }
 function ownerViaCookie(req) {
@@ -725,7 +730,7 @@ function injectEditor(html, siteId) {
   const js = readFileSync(path.join(__dirname, 'editor/inject.js'), 'utf8');
   const tag =
     `\n<style>${css}</style>` +
-    `\n<script>window.__VELLUM_SITE__=${JSON.stringify(escapeText(siteId))};</script>` +
+    `\n<script>window.__PIXELBOARD_SITE__=${JSON.stringify(escapeText(siteId))};</script>` +
     `\n<script>${js}</script>\n`;
   if (/<\/body>/i.test(html)) return html.replace(/<\/body>/i, `${tag}</body>`);
   return html + tag;

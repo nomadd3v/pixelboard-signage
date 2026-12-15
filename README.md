@@ -1,5 +1,7 @@
 # Pixelboard
 
+[![CI](https://github.com/nomadd3v/pixelboard-signage/actions/workflows/ci.yml/badge.svg)](https://github.com/nomadd3v/pixelboard-signage/actions/workflows/ci.yml)
+
 A Canva-style design editor for digital signage (menu boards, specials screens,
 promo displays). A designer lays a board out once; staff then change only the
 fields the designer unlocked (prices, specials, photos), and every edit passes
@@ -60,8 +62,8 @@ npm run dev                    # http://127.0.0.1:3006
 ```
 
 Open `/studio` to design a board, or ingest an HTML page with
-`npm run ingest -- ./menu.html`. Without `VELLUM_MASTER_KEY` the dashboard is
-open (development only). AI generation needs `ANTHROPIC_API_KEY` or
+`npm run ingest -- ./menu.html`. Without `PIXELBOARD_MASTER_KEY` the dashboard is
+open (development only; the server refuses to start without a key when `HOST` is not loopback). AI generation needs `ANTHROPIC_API_KEY` or
 `OPENROUTER_API_KEY`; everything else works without one.
 
 Build the static demo: `DEMO_OUT_DIR=/tmp/pixelboard-demo npm run build:demo`.
@@ -99,10 +101,14 @@ editing, board model, gradients and curved text, flat-image rasterisation).
 
 The validator-guarded slot model comes from the "AI-Native Client CMS: Free
 Build Blueprint" by AI Automations by Jack, by way of my earlier project
-Vellum. See [THIRD-PARTY.md](THIRD-PARTY.md).
+Pixelboard. See [THIRD-PARTY.md](THIRD-PARTY.md).
 
 ## Licence
 
 Copyright (c) 2026 Aaron Neece. All rights reserved. Published for portfolio
 review only; see `LICENSE`. Fonts and npm dependencies are third-party under
 their own licences; see `THIRD-PARTY.md`.
+
+## Environment variable names
+
+All configuration uses `PIXELBOARD_*` names (see `.env.example`). Earlier versions used `VELLUM_*`; those old names, and the `x-vellum-key` header, are still read as a fallback (`src/env_compat.js`), and the `PIXELBOARD_*` name wins if both are set.

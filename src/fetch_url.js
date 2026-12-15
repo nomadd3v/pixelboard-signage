@@ -83,7 +83,7 @@ async function guardedGet(rawUrl, accept) {
     try {
       res = await fetch(url, {
         redirect: 'manual', // we follow hops ourselves and re-validate each one
-        headers: { 'User-Agent': 'Vellum-Ingest/0.1', Accept: accept },
+        headers: { 'User-Agent': 'Pixelboard-Ingest/0.1', Accept: accept },
         signal: AbortSignal.timeout(15000),
       });
     } catch (e) {

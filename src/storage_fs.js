@@ -1,12 +1,13 @@
 // Filesystem storage. One directory per site; content is HEAD; versions and
 // publish snapshots are immutable. Graduates to a document DB later (ADR-001).
 
+import './env_compat.js';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = process.env.VELLUM_DATA_DIR
+const ROOT = process.env.PIXELBOARD_DATA_DIR
   || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data');
 const sitesDir = () => path.join(ROOT, 'sites');
 const siteDir = (id) => path.join(sitesDir(), id);

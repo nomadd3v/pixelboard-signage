@@ -6,10 +6,10 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const TMP = path.join(os.tmpdir(), `vellum-status-${process.pid}`);
-process.env.VELLUM_DATA_DIR = TMP;
-process.env.VELLUM_MASTER_KEY = 'master-secret';
-process.env.VELLUM_SESSION_SECRET = 'test-session-secret';
+const TMP = path.join(os.tmpdir(), `pixelboard-status-${process.pid}`);
+process.env.PIXELBOARD_DATA_DIR = TMP;
+process.env.PIXELBOARD_MASTER_KEY = 'master-secret';
+process.env.PIXELBOARD_SESSION_SECRET = 'test-session-secret';
 process.env.ANTHROPIC_API_KEY = 'sk-test-fake'; // AI "configured" — must still be owner-only
 
 const { ingest } = await import('../src/ingest.js');
@@ -18,7 +18,7 @@ const { hashPassword } = await import('../src/auth.js');
 const { createApp } = await import('../src/server.js');
 
 let base, server, id, h1;
-const OWNER = { 'x-vellum-key': 'master-secret' };
+const OWNER = { 'x-pixelboard-key': 'master-secret' };
 const get = (p, headers = {}) => fetch(base + p, { headers, redirect: 'manual' });
 const post = (p, body, headers = {}) =>
   fetch(base + p, { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });

@@ -36,7 +36,7 @@ snapping/alignment guides, font/asset bundling for offline deploy.
 ## Context
 
 Pixelboard adds a **design/creation surface** (a Canva-style editor for digital
-signage) on top of the inherited Vellum engine. The engine already consumes a
+signage) on top of the inherited Pixelboard engine. The engine already consumes a
 single artifact — `{ template (frozen HTML + sentinel tokens), slots (manifest),
 content (values) }` — produced today by `ingest()` from existing HTML, and then
 served by the one `render()` and gated by the one `guardian()`.

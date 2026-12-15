@@ -10,10 +10,10 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const TMP = path.join(os.tmpdir(), `vellum-routes-${process.pid}`);
-process.env.VELLUM_DATA_DIR = TMP;
-process.env.VELLUM_MASTER_KEY = 'master-secret';
-process.env.VELLUM_SESSION_SECRET = 'test-session-secret';
+const TMP = path.join(os.tmpdir(), `pixelboard-routes-${process.pid}`);
+process.env.PIXELBOARD_DATA_DIR = TMP;
+process.env.PIXELBOARD_MASTER_KEY = 'master-secret';
+process.env.PIXELBOARD_SESSION_SECRET = 'test-session-secret';
 
 const { ingest } = await import('../src/ingest.js');
 const store = await import('../src/storage.js');
@@ -68,7 +68,7 @@ test('anonymous is denied the editing surface', async () => {
 
 test('public artifacts stay public', async () => {
   // publish as owner first
-  const pub = await postJson(`/api/sites/${A}/publish`, {}, { 'x-vellum-key': 'master-secret' });
+  const pub = await postJson(`/api/sites/${A}/publish`, {}, { 'x-pixelboard-key': 'master-secret' });
   assert.equal(pub.status, 200);
   const { snapshot } = await pub.json();
   assert.equal((await get(`/sites/${A}/published/${snapshot.id}`)).status, 200);
@@ -116,7 +116,7 @@ test('client cannot set passwords (owner-only)', async () => {
 // --- owner -------------------------------------------------------------------
 
 test('owner (via key header) can do everything across sites', async () => {
-  const k = { 'x-vellum-key': 'master-secret' };
+  const k = { 'x-pixelboard-key': 'master-secret' };
   assert.equal((await get('/', k)).status, 200);
   assert.equal((await postJson(`/api/sites/${A}/edit`, { changes: {} }, k)).status, 200);
   assert.equal((await postJson(`/api/sites/${B}/edit`, { changes: {} }, k)).status, 200);
@@ -162,7 +162,7 @@ test('edit-mode preview inlines the editor even when template has <base href>', 
     ...ingest('<html><head><link rel=stylesheet href="a.css"></head><body><h1>Hi</h1></body></html>', 'https://d.test/'),
   })).id;
   const r = await fetch(base + `/sites/${D}/preview?mode=edit`, {
-    headers: { 'x-vellum-key': 'master-secret' },
+    headers: { 'x-pixelboard-key': 'master-secret' },
   });
   assert.equal(r.status, 200);
   const html = await r.text();

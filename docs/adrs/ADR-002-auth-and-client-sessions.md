@@ -9,14 +9,14 @@
 
 The blueprint's AUTH spec is **one owner master key + per-site client passwords**,
 where "a client login only opens its own site." v0.1 shipped owner-key-only, so
-Vellum was an operator tool, not client-handoff-ready. This ADR adds the client
+Pixelboard was an operator tool, not client-handoff-ready. This ADR adds the client
 authz layer and the session machinery both roles use in the browser.
 
 ## Decision
 
 ### Two roles, two trust levels
 
-- **Owner** — holds `VELLUM_MASTER_KEY`. Can do everything: dashboard, ingest,
+- **Owner** — holds `PIXELBOARD_MASTER_KEY`. Can do everything: dashboard, ingest,
   set/clear any site's client password, edit/publish/rollback any site.
 - **Client** — holds one site's password. Can do exactly one site: open its
   editor, preview (edit mode), edit, publish, view history, rollback. Nothing
@@ -44,9 +44,9 @@ payload is `{ sid, role, exp }`; the cookie is HttpOnly, SameSite=Lax, Path=/.
   path prefixes — share one isolation rule without fragile per-path cookies.
 - Per-site cookie name `vsess_<siteId>` avoids clobbering if one browser holds
   several sessions; the owner cookie is `vsess_owner`.
-- Signing secret is `VELLUM_SESSION_SECRET`; if unset, an ephemeral per-process
+- Signing secret is `PIXELBOARD_SESSION_SECRET`; if unset, an ephemeral per-process
   secret is generated (sessions die on restart — logged loudly; fine for dev).
-- The master key continues to work as an `x-vellum-key` header (the `?key=` query form was removed: it leaks into logs) for
+- The master key continues to work as an `x-pixelboard-key` header (the `?key=` query form was removed: it leaks into logs) for
   curl + programmatic owner use; the owner cookie exists so the browser
   dashboard + editor work when a master key is set.
 

@@ -45,14 +45,14 @@ array into the `{slotId: value}` map the Guardian expects.
 Per the blueprint ("Support Anthropic and OpenRouter keys"):
 
 - **Anthropic** (default) via the official `@anthropic-ai/sdk`, model
-  `claude-opus-4-8` (override with `VELLUM_AI_MODEL`), `output_config.format`
+  `claude-opus-4-8` (override with `PIXELBOARD_AI_MODEL`), `output_config.format`
   structured outputs. The SDK is the required path for a JS project.
 - **OpenRouter** (OpenAI-compatible) via `fetch`, `response_format` json_schema.
 - **mock** — the user message *is* the JSON proposal; deterministic, no network,
   no key. Powers the route tests (driving exact Guardian outcomes) and keyless
   local dev.
 
-Provider resolves from `VELLUM_AI_PROVIDER`, else inferred from which API key is
+Provider resolves from `PIXELBOARD_AI_PROVIDER`, else inferred from which API key is
 present, else AI chat is **disabled** (the chat box is hidden and the endpoint
 returns 503). Atelier's batch-governor is **not** in this path — these are
 single interactive completions, not `messages.batches.create` calls.
