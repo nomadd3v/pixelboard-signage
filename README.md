@@ -112,3 +112,9 @@ their own licences; see `THIRD-PARTY.md`.
 ## Environment variable names
 
 All configuration uses `PIXELBOARD_*` names (see `.env.example`). Earlier versions used `VELLUM_*`; those old names, and the `x-vellum-key` header, are still read as a fallback (`src/env_compat.js`), and the `PIXELBOARD_*` name wins if both are set.
+
+## Development history
+
+The product was built in a private repository before this public release; this card is generated from that repository's git log (all branches) and GitHub's language stats on 2026-12-14.
+
+![Development history](docs/development-history.svg)
